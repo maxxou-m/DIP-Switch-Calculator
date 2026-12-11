@@ -1,7 +1,7 @@
 > [!TIP]
 > **Version en ligne :** [**▶ Ouvrir le calculateur DMX**](https://maxxou-m.github.io/DIP-Switch-Calculator/)
 >
-> > **Version sur Microsoft Store :** [**▶ Microsoft Store**]([https://maxxou-m.github.io/DIP-Switch-Calculator/](https://apps.microsoft.com/detail/9NZ46BDLXK4B?hl=fr-fr&gl=FR&ocid=pdpshare))
+> **Version sur Microsoft Store :** [**▶ Microsoft Store**]([https://apps.microsoft.com/detail/9NZ46BDLXK4B?hl=fr-fr&gl=FR&ocid=pdpshare])
 
 # DMX DIP Switch Calculator
 
