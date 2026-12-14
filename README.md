@@ -1,12 +1,13 @@
 > [!TIP]
 > **Version en ligne :** [**▶ Ouvrir le calculateur DMX**](https://maxxou-m.github.io/DIP-Switch-Calculator/)
 >
-> **Version sur Microsoft Store :** [**▶ Microsoft Store**](https://apps.microsoft.com/detail/9NZ46BDLXK4B?hl=fr-fr&gl=FR&ocid=pdpshare)
+> **Microsoft Store :** [**▶ Microsoft Store**](https://apps.microsoft.com/detail/9NZ46BDLXK4B?hl=fr-fr&gl=FR&ocid=pdpshare)
+>
+>**__Soutenir le projet__** : [**▶ Linktree**](https://linktr.ee/maxxou.m)
 
 # DMX DIP Switch Calculator
 
-Calculateur interactif d'adresses **DMX512** (`1` à `511`) vers réglette **DIP Switch 9 positions** (`1` à `256`), conçu avec une interface inspirée du matériel rack de studio et de scène.
-
+Calculateur interactif d'adresses **DMX512** (`1` à `511`) vers réglette **DIP Switch 9 positions** (`1` à `256`)
 ---
 
 ## Fonctionnalités
@@ -42,7 +43,7 @@ Calculateur interactif d'adresses **DMX512** (`1` à `511`) vers réglette **DIP
 
 ## Soutenir le projet
 
-Si cet outil vous est utile en prestation ou en studio : [linktr.ee/maxxou.m](https://linktr.ee/maxxou.m)
+Si cet outil vous est utile en prestation : [linktr.ee/maxxou.m](https://linktr.ee/maxxou.m)
 
 ---
 
