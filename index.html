@@ -1,0 +1,3031 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Calculateur DMX / DIP Switch</title>
+  <meta name="application-name" content="Calculateur DMX / DIP Switch" />
+  <meta name="apple-mobile-web-app-title" content="DMX DIP Calc" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#0b1120" />
+  <meta name="msapplication-TileColor" content="#0b1120" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAACXBIWXMAAAsTAAALEwEAmpwYAAAASklEQVR4nO3WMQqAIBBF0Z9O23iA1r47e5jW3mDQQxR0dB3w4m+X5/I0gN/xD0gBEhERkW+wY0v9r9cK8c6q0t5rQ0REREQ6cAG9VAb33y0J7wAAAABJRU5ErkJggg==" />
+  <link rel="apple-touch-icon" sizes="180x180" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAYAAAA9zQYyAAAACXBIWXMAAAsTAAALEwEAmpwYAAAAYElEQVR4nO3BMQEAAADCoPVPbQ0PoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAeDcB7AAB5jF0fAAAAABJRU5ErkJggg==" />
+
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-PP2456JDXL"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag() { dataLayer.push(arguments); }
+    gtag('js', new Date());
+    gtag('config', 'G-PP2456JDXL', { send_page_view: true });
+
+    function trackAnalyticsEvent(eventName, params = {}) {
+      try {
+        if (typeof gtag === 'function') {
+          gtag('event', eventName, params);
+        }
+      } catch (e) {}
+    }
+
+    window.addEventListener('load', () => {
+      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+      if (isStandalone) {
+        trackAnalyticsEvent('pwa_opened_standalone', {
+          platform: navigator.platform || 'unknown',
+          user_agent_mobile: /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent)
+        });
+        if (!localStorage.getItem('dmx_pwa_first_open_tracked')) {
+          localStorage.setItem('dmx_pwa_first_open_tracked', '1');
+          trackAnalyticsEvent('pwa_first_open_installed', {
+            platform: navigator.platform || 'unknown'
+          });
+        }
+      }
+    });
+  </script>
+
+  <script>
+    (function () {
+      const isDesktopShell = typeof window.NL_PORT !== "undefined" || window.location.protocol === "neutralino:";
+      if (isDesktopShell) {
+        document.documentElement.classList.add("is-neutralino");
+      }
+    })();
+  </script>
+
+  <style>
+    /* ==========================================================================
+       1. VARIABLES DE THÈME (DARK & LIGHT + COULEURS DE BOÎTIER DIP)
+       ========================================================================== */
+    :root {
+      --bg-page: #06090f;
+      --win-bg-top: #18202c;
+      --win-bg-bottom: #0f141d;
+      --win-border: rgba(255, 255, 255, 0.08);
+      --win-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+
+      --panel-bg: #111622;
+      --panel-border: rgba(255, 255, 255, 0.06);
+      --text-main: #f3f4f6;
+      --text-muted: #9ca3af;
+      --accent: #3b82f6;
+      --accent-glow: rgba(59, 130, 246, 0.35);
+
+      --input-bg: #080b12;
+      --input-border: #252e3f;
+      --btn-bg: #1e2636;
+      --btn-hover: #283347;
+      --btn-active: #151b26;
+      --btn-border: rgba(255, 255, 255, 0.07);
+
+      --dip-bg: #111622;
+      --dip-border: #283244;
+      --dip-text: #f3f4f6;
+      --dip-muted: #8b95a5;
+      --dip-accent: #3b82f6;
+      --slot-bg: #070a10;
+      --slot-border: rgba(255, 255, 255, 0.08);
+    }
+
+    [data-ui-theme="light"] {
+      --bg-page: #dde2ea;
+      --win-bg-top: #f8fafc;
+      --win-bg-bottom: #eef2f7;
+      --win-border: rgba(15, 23, 42, 0.12);
+      --win-shadow: 0 20px 50px rgba(15, 23, 42, 0.16);
+
+      --panel-bg: #ffffff;
+      --panel-border: rgba(15, 23, 42, 0.09);
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --accent: #2563eb;
+      --accent-glow: rgba(37, 99, 235, 0.25);
+
+      --input-bg: #f1f5f9;
+      --input-border: #cbd5e1;
+      --btn-bg: #f1f5f9;
+      --btn-hover: #e2e8f0;
+      --btn-active: #cbd5e1;
+      --btn-border: rgba(15, 23, 42, 0.1);
+    }
+
+    [data-dip-color="red"] {
+      --dip-bg: #b91c1c;
+      --dip-border: #ef4444;
+      --dip-text: #ffffff;
+      --dip-muted: rgba(255, 255, 255, 0.85);
+      --dip-accent: #fde047;
+      --slot-bg: #450a0a;
+      --slot-border: rgba(255, 255, 255, 0.22);
+    }
+
+    [data-dip-color="blue"] {
+      --dip-bg: #1d4ed8;
+      --dip-border: #3b82f6;
+      --dip-text: #ffffff;
+      --dip-muted: rgba(255, 255, 255, 0.85);
+      --dip-accent: #67e8f9;
+      --slot-bg: #172554;
+      --slot-border: rgba(255, 255, 255, 0.22);
+    }
+
+    [data-ui-theme="light"][data-dip-color="black"] {
+      --dip-bg: #1e293b;
+      --dip-border: #334155;
+      --dip-text: #f8fafc;
+      --dip-muted: #94a3b8;
+      --dip-accent: #60a5fa;
+      --slot-bg: #0f172a;
+      --slot-border: rgba(255, 255, 255, 0.12);
+    }
+
+    /* ==========================================================================
+       2. LAYOUT GLOBAL & MODE FENÊTRE DESKTOP
+       ========================================================================== */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button, input, .switch-track, .saved-item {
+      touch-action: manipulation;
+    }
+
+    html:not(.is-neutralino),
+    html:not(.is-neutralino) body {
+      height: 100vh;
+      height: 100dvh;
+      max-height: 100dvh;
+      overflow: hidden;
+      overscroll-behavior: none;
+    }
+
+    body {
+      background-color: var(--bg-page);
+      background-image: radial-gradient(circle at 50% 0%, rgba(59, 130, 246, 0.08), transparent 65%);
+      color: var(--text-main);
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: max(12px, env(safe-area-inset-top)) 14px max(12px, env(safe-area-inset-bottom));
+      user-select: none;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    html.is-neutralino,
+    html.is-neutralino body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      background: transparent !important;
+      overflow: hidden;
+      display: block;
+    }
+
+    .web-shell {
+      position: relative;
+      margin: auto;
+      width: 460px;
+      max-width: 100%;
+      max-height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    html.is-neutralino .web-shell {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .pwa-install-wrap {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      flex-shrink: 0;
+    }
+
+    html.is-neutralino .pwa-install-wrap,
+    html.is-neutralino .ios-install-hint {
+      display: none !important;
+    }
+
+    .pwa-install-wrap.hidden-banner {
+      display: none !important;
+    }
+
+    .pwa-install-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 38px;
+      padding: 0 16px;
+      border-radius: 999px;
+      border: 1px solid rgba(59, 130, 246, 0.45);
+      background: linear-gradient(180deg, rgba(37, 99, 235, 0.24) 0%, rgba(29, 78, 216, 0.16) 100%);
+      color: var(--text-main);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.2px;
+      cursor: pointer;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.28);
+      backdrop-filter: blur(8px);
+      transition: transform 0.12s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+
+    [data-ui-theme="light"] .pwa-install-btn {
+      background: linear-gradient(180deg, #ffffff 0%, #eff6ff 100%);
+      border-color: rgba(37, 99, 235, 0.35);
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.1);
+    }
+
+    .pwa-install-btn:hover {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    .pwa-install-btn:active {
+      transform: translateY(0);
+    }
+
+    .pwa-install-btn svg {
+      width: 16px;
+      height: 16px;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .pwa-hide-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 999px;
+      border: 1px solid var(--panel-border);
+      background: var(--panel-bg);
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+      transition: all 0.15s ease;
+      flex-shrink: 0;
+    }
+
+    [data-ui-theme="light"] .pwa-hide-btn {
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+    }
+
+    .pwa-hide-btn:hover {
+      color: var(--text-main);
+      border-color: var(--accent);
+    }
+
+    .pwa-hide-btn svg {
+      width: 15px;
+      height: 15px;
+    }
+
+    .pwa-hidden-notice {
+      width: 100%;
+      min-height: 44px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 1px solid rgba(59, 130, 246, 0.42);
+      background: linear-gradient(180deg, rgba(30, 41, 59, 0.92) 0%, rgba(15, 23, 42, 0.94) 100%);
+      color: #f8fafc;
+      font-size: 14.5px;
+      font-weight: 600;
+      letter-spacing: 0.15px;
+      text-align: center;
+      line-height: 1.3;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
+      transition: transform 0.12s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+
+    [data-ui-theme="light"] .pwa-hidden-notice {
+      background: linear-gradient(180deg, #ffffff 0%, #eff6ff 100%);
+      color: #0f172a;
+      border-color: rgba(37, 99, 235, 0.38);
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.12);
+    }
+
+    .pwa-hidden-notice:hover {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    .pwa-hidden-notice.hidden {
+      display: none !important;
+    }
+
+    .ios-install-hint {
+      width: 100%;
+      margin-bottom: 10px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      color: var(--text-muted);
+      font-size: 12.5px;
+      line-height: 1.45;
+      text-align: center;
+      display: none;
+    }
+
+    .ios-install-hint.open {
+      display: block;
+    }
+
+    .ios-install-hint strong {
+      color: var(--text-main);
+    }
+
+    .calculator-window {
+      width: 460px;
+      max-width: 100%;
+      background: linear-gradient(180deg, var(--win-bg-top) 0%, var(--win-bg-bottom) 100%);
+      border: 1px solid var(--win-border);
+      border-radius: 16px;
+      box-shadow: var(--win-shadow);
+      padding: 16px 18px 18px;
+      position: relative;
+      overflow: hidden;
+      transition: background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    html.is-neutralino .calculator-window {
+      width: 100%;
+      max-width: none;
+      height: 100%;
+      border-radius: 0;
+      box-shadow: none;
+      border: 1px solid var(--win-border);
+      padding: 14px 16px 16px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ==========================================================================
+       3. BARRE DE TITRE / HEADER
+       ========================================================================== */
+    .app-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--panel-border);
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    html.is-neutralino .app-header {
+      cursor: grab;
+    }
+
+    html.is-neutralino .app-header:active {
+      cursor: grabbing;
+    }
+
+    .app-title {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      color: var(--text-main);
+      pointer-events: none;
+    }
+
+    .title-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 10px var(--accent);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      border: 1px solid var(--btn-border);
+      background: var(--btn-bg);
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      position: relative;
+    }
+
+    .icon-btn:hover {
+      background: var(--btn-hover);
+      color: var(--text-main);
+    }
+
+    .icon-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+      box-shadow: 0 0 12px var(--accent-glow);
+    }
+
+    .icon-btn svg {
+      width: 17px;
+      height: 17px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .saved-badge {
+      position: absolute;
+      top: -4px;
+      right: -4px;
+      min-width: 16px;
+      height: 16px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.4);
+    }
+
+    .saved-badge.hidden {
+      display: none;
+    }
+
+    .win-controls {
+      display: none;
+      align-items: center;
+      gap: 4px;
+      margin-left: 4px;
+      padding-left: 8px;
+      border-left: 1px solid var(--panel-border);
+    }
+
+    html.is-neutralino .win-controls {
+      display: flex;
+    }
+
+    .win-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .win-btn:hover {
+      background: var(--btn-hover);
+      color: var(--text-main);
+    }
+
+    .win-btn.close:hover {
+      background: #ef4444;
+      color: #ffffff;
+    }
+
+    /* ==========================================================================
+       4. VUES (CALCULATEUR / SAUVEGARDES / PARAMÈTRES)
+       ========================================================================== */
+    .view-section {
+      display: none;
+      animation: fadeIn 0.16s ease;
+    }
+
+    .view-section.active {
+      display: flex;
+      flex-direction: column;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(3px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ==========================================================================
+       5. PANNEAU ADRESSE DMX + BOUTONS
+       ========================================================================== */
+    .panel-card {
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: background 0.25s ease, border-color 0.25s ease;
+    }
+
+    .address-section {
+      margin-bottom: 14px;
+      flex-shrink: 0;
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .panel-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: var(--text-muted);
+    }
+
+    .header-mini-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .action-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 9px;
+      border-radius: 6px;
+      border: 1px solid var(--btn-border);
+      background: var(--btn-bg);
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .action-pill:hover {
+      background: var(--btn-hover);
+      color: var(--text-main);
+    }
+
+    .action-pill.primary {
+      background: rgba(59, 130, 246, 0.14);
+      border-color: rgba(59, 130, 246, 0.35);
+      color: var(--accent);
+    }
+
+    .action-pill.primary:hover {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .action-pill svg {
+      width: 12px;
+      height: 12px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .address-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .step-btn {
+      width: 48px;
+      height: 52px;
+      border-radius: 10px;
+      border: 1px solid var(--btn-border);
+      background: var(--btn-bg);
+      color: var(--text-main);
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.12s ease;
+      flex-shrink: 0;
+    }
+
+    .step-btn:hover {
+      background: var(--btn-hover);
+    }
+
+    .step-btn:active {
+      background: var(--btn-active);
+      transform: translateY(1px);
+    }
+
+    #numInput {
+      flex: 1;
+      min-width: 0;
+      height: 52px;
+      background: var(--input-bg);
+      border: 1.5px solid var(--input-border);
+      border-radius: 10px;
+      color: var(--text-main);
+      font-size: 30px;
+      font-weight: 800;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 1px;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    #numInput:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+
+    #numInput::-webkit-outer-spin-button,
+    #numInput::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    #numInput[type="number"] {
+      -moz-appearance: textfield;
+    }
+
+    /* ==========================================================================
+       6. BOÎTIER DIP SWITCH (9 SWITCHS + SWITCH 10 INACTIF)
+       ========================================================================== */
+    .dip-strip-wrapper {
+      background-color: var(--dip-bg);
+      border: 1.5px solid var(--dip-border);
+      border-radius: 12px;
+      padding: 14px 12px 12px;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.08),
+        0 8px 20px rgba(0, 0, 0, 0.25);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: background-color 0.25s ease, border-color 0.25s ease;
+      flex-shrink: 0;
+    }
+
+    .dip-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 2px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      color: var(--dip-muted);
+    }
+
+    .dip-header .on-badge {
+      color: var(--dip-accent);
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .switches-grid {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 6px;
+    }
+
+    .switch-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .switch-value {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--dip-muted);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.3px;
+      height: 14px;
+      display: flex;
+      align-items: center;
+    }
+
+    .switch-col.active .switch-value {
+      color: var(--dip-accent);
+    }
+
+    .switch-col.disabled .switch-value {
+      opacity: 0.45;
+    }
+
+    .switch-track {
+      --track-h: 72px;
+      width: 100%;
+      max-width: 34px;
+      height: var(--track-h);
+      background-color: var(--slot-bg);
+      border: 1px solid var(--slot-border);
+      border-radius: 6px;
+      padding: 3px;
+      cursor: pointer;
+      position: relative;
+      box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.88);
+      transition: border-color 0.15s ease;
+    }
+
+    .switch-track:hover {
+      border-color: rgba(255, 255, 255, 0.5);
+    }
+
+    .switch-thumb {
+      width: 100%;
+      height: calc((var(--track-h) - 8px) * 0.48);
+      border-radius: 4px;
+      background:
+        repeating-linear-gradient(
+          0deg,
+          rgba(0, 0, 0, 0.15) 0px,
+          rgba(0, 0, 0, 0.15) 1.5px,
+          transparent 1.5px,
+          transparent 4px
+        ),
+        linear-gradient(180deg, #9ca3af 0%, #6b7280 100%);
+      border-top: 1px solid rgba(255, 255, 255, 0.35);
+      box-shadow: 0 -2px 4px rgba(0, 0, 0, 0.55);
+      transform: translateY(calc((var(--track-h) - 8px) * 0.52));
+      will-change: transform;
+      transition:
+        transform 0.17s cubic-bezier(0.22, 1, 0.36, 1),
+        background 0.17s ease,
+        box-shadow 0.17s ease;
+    }
+
+    .switch-col.active .switch-thumb {
+      transform: translateY(0);
+      background:
+        repeating-linear-gradient(
+          0deg,
+          rgba(0, 0, 0, 0.12) 0px,
+          rgba(0, 0, 0, 0.12) 1.5px,
+          transparent 1.5px,
+          transparent 4px
+        ),
+        linear-gradient(180deg, #ffffff 0%, #e5e7eb 100%);
+      border-top: 1px solid #ffffff;
+      box-shadow:
+        0 3px 8px rgba(0, 0, 0, 0.6),
+        0 0 10px rgba(255, 255, 255, 0.35);
+    }
+
+    .switch-col.disabled .switch-track {
+      cursor: not-allowed;
+      opacity: 0.45;
+    }
+
+    .switch-col.disabled .switch-track:hover {
+      border-color: var(--slot-border);
+    }
+
+    .switch-footer {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1px;
+    }
+
+    .switch-index {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--dip-text);
+    }
+
+    .switch-state {
+      font-size: 8.5px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      color: var(--dip-muted);
+    }
+
+    .switch-col.active .switch-state {
+      color: var(--dip-accent);
+    }
+
+    /* ==========================================================================
+       7. CLAVIER NUMÉRIQUE
+       ========================================================================== */
+    .keypad-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 14px;
+      flex-shrink: 0;
+    }
+
+    .keypad-grid.hidden {
+      display: none;
+    }
+
+    .key-btn {
+      height: 48px;
+      border-radius: 10px;
+      border: 1px solid var(--btn-border);
+      background: var(--btn-bg);
+      color: var(--text-main);
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.1s ease;
+    }
+
+    .key-btn:hover {
+      background: var(--btn-hover);
+    }
+
+    .key-btn:active {
+      background: var(--btn-active);
+      transform: scale(0.98);
+    }
+
+    .key-btn.key-clear {
+      color: #f87171;
+      font-size: 14px;
+      letter-spacing: 0.5px;
+    }
+
+    .key-btn.key-back svg {
+      width: 20px;
+      height: 20px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* ==========================================================================
+       8. VUE : ADRESSES SAUVEGARDÉES
+       ========================================================================== */
+    .subview-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      flex-shrink: 0;
+    }
+
+    .subview-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .saved-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .saved-empty {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 28px 14px;
+      color: var(--text-muted);
+      font-size: 13px;
+      background: var(--panel-bg);
+      border: 1px dashed var(--panel-border);
+      border-radius: 12px;
+      line-height: 1.5;
+    }
+
+    .saved-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      transition: border-color 0.15s ease, background 0.15s ease;
+      cursor: pointer;
+    }
+
+    .saved-item:hover {
+      border-color: var(--accent);
+    }
+
+    .saved-item-info {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .saved-addr-badge {
+      min-width: 52px;
+      height: 36px;
+      padding: 0 8px;
+      border-radius: 8px;
+      background: rgba(59, 130, 246, 0.15);
+      border: 1px solid rgba(59, 130, 246, 0.35);
+      color: var(--accent);
+      font-size: 15px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .saved-meta {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .saved-name {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .saved-dip-preview {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      margin-top: 2px;
+    }
+
+    .saved-item-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .mini-icon-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 7px;
+      border: 1px solid var(--btn-border);
+      background: var(--btn-bg);
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .mini-icon-btn:hover {
+      background: var(--btn-hover);
+      color: var(--text-main);
+    }
+
+    .mini-icon-btn.danger:hover {
+      background: rgba(239, 68, 68, 0.18);
+      border-color: rgba(239, 68, 68, 0.45);
+      color: #f87171;
+    }
+
+    .mini-icon-btn svg {
+      width: 14px;
+      height: 14px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* ==========================================================================
+       9. VUE : PARAMÈTRES (PERSONNALISATION)
+       ========================================================================== */
+    .settings-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 14px;
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      border-radius: 11px;
+    }
+
+    .setting-text {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .setting-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .setting-desc {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .segmented-control {
+      display: inline-flex;
+      background: var(--input-bg);
+      border: 1px solid var(--panel-border);
+      border-radius: 8px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .seg-btn {
+      padding: 5px 10px;
+      border-radius: 6px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .seg-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+      box-shadow: 0 2px 6px var(--accent-glow);
+    }
+
+    .color-swatches {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .swatch-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+
+    .swatch-btn[data-color="black"] { background: #1e293b; border-color: #475569; }
+    .swatch-btn[data-color="red"]   { background: #dc2626; }
+    .swatch-btn[data-color="blue"]  { background: #2563eb; }
+
+    .swatch-btn.active {
+      transform: scale(1.12);
+      border-color: #ffffff;
+      box-shadow: 0 0 0 2px var(--accent);
+    }
+
+    .toggle-switch {
+      position: relative;
+      width: 44px;
+      height: 24px;
+      flex-shrink: 0;
+    }
+
+    .toggle-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .toggle-slider {
+      position: absolute;
+      inset: 0;
+      background: var(--input-bg);
+      border: 1px solid var(--input-border);
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .toggle-slider::before {
+      content: "";
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      left: 2px;
+      top: 2px;
+      border-radius: 50%;
+      background: #9ca3af;
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    .toggle-switch input:checked + .toggle-slider {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .toggle-switch input:checked + .toggle-slider::before {
+      transform: translateX(20px);
+      background: #ffffff;
+    }
+
+    .scale-control {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .scale-step-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      border: 1px solid var(--btn-border);
+      background: var(--btn-bg);
+      color: var(--text-main);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s ease;
+    }
+
+    .scale-step-btn:hover {
+      background: var(--btn-hover);
+      border-color: var(--accent);
+    }
+
+    .scale-step-btn:active {
+      transform: scale(0.95);
+    }
+
+    .scale-value-pill {
+      min-width: 50px;
+      height: 28px;
+      padding: 0 6px;
+      border-radius: 7px;
+      background: var(--input-bg);
+      border: 1px solid var(--panel-border);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .lang-select {
+      height: 30px;
+      padding: 0 10px;
+      border-radius: 8px;
+      background: var(--input-bg);
+      border: 1px solid var(--input-border);
+      color: var(--text-main);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .lang-select:focus,
+    .lang-select:hover {
+      border-color: var(--accent);
+    }
+
+    /* ==========================================================================
+       10. MODALE DE RENOMMAGE & NOTIFICATION TOAST
+       ========================================================================== */
+    .modal-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(4, 7, 13, 0.72);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 340px;
+      background: var(--win-bg-top);
+      border: 1px solid var(--win-border);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.65);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .modal-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .modal-input {
+      width: 100%;
+      height: 40px;
+      padding: 0 12px;
+      border-radius: 8px;
+      background: var(--input-bg);
+      border: 1px solid var(--input-border);
+      color: var(--text-main);
+      font-size: 13.5px;
+      outline: none;
+    }
+
+    .modal-input:focus {
+      border-color: var(--accent);
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .toast {
+      position: absolute;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 60;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (min-width: 601px) and (max-height: 750px) {
+      html:not(.is-neutralino) body {
+        padding-top: max(8px, env(safe-area-inset-top));
+        padding-bottom: max(8px, env(safe-area-inset-bottom));
+      }
+      html:not(.is-neutralino) .pwa-install-wrap {
+        margin-bottom: 8px;
+      }
+      html:not(.is-neutralino) .pwa-install-btn {
+        height: 34px;
+        font-size: 12.5px;
+        padding: 0 13px;
+      }
+      html:not(.is-neutralino) .pwa-hide-btn {
+        width: 34px;
+        height: 34px;
+      }
+      html:not(.is-neutralino) .pwa-hidden-notice {
+        min-height: 40px;
+        font-size: 13.5px;
+        padding: 7px 14px;
+      }
+      html:not(.is-neutralino) .calculator-window {
+        padding: 12px 14px 14px;
+      }
+      html:not(.is-neutralino) .app-header {
+        padding-bottom: 9px;
+        margin-bottom: 10px;
+      }
+      html:not(.is-neutralino) .panel-card {
+        padding: 10px 12px;
+      }
+      html:not(.is-neutralino) #numInput,
+      html:not(.is-neutralino) .step-btn {
+        height: 40px;
+      }
+      html:not(.is-neutralino) .dip-strip-wrapper {
+        margin-top: 10px;
+        padding: 10px 10px 9px;
+      }
+      html:not(.is-neutralino) .switch-track {
+        --track-h: 46px;
+      }
+      html:not(.is-neutralino) .keypad-grid {
+        margin-top: 10px;
+        gap: 6px;
+      }
+      html:not(.is-neutralino) .key-btn {
+        height: 38px;
+      }
+    }
+
+    /* ==========================================================================
+       11. VERSION MOBILE PLEIN ÉCRAN NON-SCROLLABLE (<= 600px)
+       ========================================================================== */
+    @media (max-width: 600px) {
+      html:not(.is-neutralino),
+      html:not(.is-neutralino) body {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        height: 100dvh;
+        max-height: 100dvh;
+        overflow: hidden !important;
+        overscroll-behavior: none;
+        padding: 0 !important;
+        background: var(--win-bg-bottom) !important;
+        background-image: none !important;
+      }
+
+      html:not(.is-neutralino) .web-shell {
+        width: 100%;
+        max-width: 100%;
+        height: 100%;
+        height: 100dvh;
+        max-height: 100dvh;
+        margin: 0;
+        padding-top: max(8px, env(safe-area-inset-top));
+        padding-bottom: max(10px, env(safe-area-inset-bottom));
+        padding-left: env(safe-area-inset-left);
+        padding-right: env(safe-area-inset-right);
+        background: linear-gradient(180deg, var(--win-bg-top) 0%, var(--win-bg-bottom) 100%);
+        justify-content: flex-start;
+        overflow: hidden;
+      }
+
+      html:not(.is-neutralino) .pwa-install-wrap {
+        padding: 2px 14px 6px;
+        margin-bottom: 0;
+        flex-shrink: 0;
+      }
+
+      html:not(.is-neutralino) .pwa-install-btn {
+        height: 36px;
+        font-size: 13px;
+        padding: 0 14px;
+      }
+
+      html:not(.is-neutralino) .pwa-hide-btn {
+        width: 36px;
+        height: 36px;
+      }
+
+      html:not(.is-neutralino) .ios-install-hint {
+        position: absolute;
+        top: calc(max(8px, env(safe-area-inset-top)) + 44px);
+        left: 14px;
+        right: 14px;
+        width: auto;
+        margin: 0;
+        padding: 11px 14px;
+        font-size: 12.5px;
+        z-index: 45;
+        box-shadow: 0 14px 32px rgba(0, 0, 0, 0.65);
+      }
+
+      html:not(.is-neutralino) .calculator-window {
+        flex: 1;
+        min-height: 0;
+        width: 100%;
+        max-width: 100%;
+        border: none;
+        border-radius: 0;
+        box-shadow: none;
+        background: transparent;
+        padding: 6px 14px 4px;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+
+      html:not(.is-neutralino) .app-header {
+        padding-bottom: clamp(6px, 1.2dvh, 10px);
+        margin-bottom: clamp(6px, 1.2dvh, 12px);
+        flex-shrink: 0;
+      }
+
+      html:not(.is-neutralino) .view-section.active {
+        flex: 1;
+        min-height: 0;
+        height: auto !important;
+        overflow: hidden;
+      }
+
+      html:not(.is-neutralino) #viewCalculator.active {
+        justify-content: space-between;
+        gap: clamp(8px, 1.5dvh, 14px);
+      }
+
+      html:not(.is-neutralino) .address-section {
+        margin-bottom: 0;
+        flex-shrink: 0;
+      }
+
+      html:not(.is-neutralino) .panel-card {
+        padding: clamp(9px, 1.4dvh, 12px) 12px;
+        gap: clamp(6px, 1dvh, 10px);
+      }
+
+      html:not(.is-neutralino) #numInput,
+      html:not(.is-neutralino) .step-btn {
+        height: clamp(42px, 6.4dvh, 52px);
+      }
+
+      html:not(.is-neutralino) #numInput {
+        font-size: clamp(24px, 3.8dvh, 30px);
+      }
+
+      html:not(.is-neutralino) .dip-strip-wrapper {
+        flex-shrink: 0;
+        padding: clamp(10px, 1.6dvh, 14px) 10px clamp(8px, 1.3dvh, 12px);
+        gap: 8px;
+      }
+
+      html:not(.is-neutralino) .switches-grid {
+        gap: 5px;
+      }
+
+      html:not(.is-neutralino) .switch-track {
+        --track-h: clamp(58px, 9.6dvh, 76px);
+        max-width: 36px;
+      }
+
+      html:not(.is-neutralino) .keypad-grid {
+        margin-top: 0;
+        flex: 1;
+        min-height: 0;
+        max-height: 244px;
+        grid-template-rows: repeat(4, minmax(36px, 1fr));
+        gap: clamp(6px, 1.1dvh, 9px);
+      }
+
+      html:not(.is-neutralino) .key-btn {
+        height: 100%;
+        min-height: 36px;
+        font-size: clamp(17px, 2.5dvh, 20px);
+      }
+
+      html:not(.is-neutralino) #viewSaved.active,
+      html:not(.is-neutralino) #viewSettings.active {
+        justify-content: flex-start;
+      }
+
+      html:not(.is-neutralino) .saved-list,
+      html:not(.is-neutralino) .settings-stack {
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+        padding-bottom: 4px;
+      }
+    }
+  </style>
+</head>
+<body data-ui-theme="dark" data-dip-color="black">
+
+  <div class="web-shell">
+    <!-- Bouton discret d'installation (Application / Raccourci) au-dessus de l'application -->
+    <div class="pwa-install-wrap" id="pwaInstallWrap">
+      <button type="button" class="pwa-install-btn" id="pwaInstallBtn" title="Installer l'application">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+          <polyline points="7 10 12 15 17 10" />
+          <line x1="12" y1="15" x2="12" y2="3" />
+        </svg>
+        <span id="pwaInstallLabel">Télécharger l'application</span>
+      </button>
+      <button type="button" class="pwa-hide-btn" id="pwaHideBtn" title="Masquer la bannière">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="6" x2="6" y2="18" />
+          <line x1="6" y1="6" x2="18" y2="18" />
+        </svg>
+      </button>
+      <button type="button" class="pwa-hidden-notice hidden" id="pwaHiddenNotice">
+        Masqué, vous pouvez l'afficher dans paramètres
+      </button>
+    </div>
+
+    <div class="ios-install-hint" id="iosInstallHint"></div>
+
+    <div class="calculator-window" id="appWindow">
+
+      <!-- ======================================================================
+           EN-TÊTE DE L'APPLICATION (DRAGGABLE SUR DESKTOP)
+           ====================================================================== -->
+      <header class="app-header" id="dragHeader">
+        <div class="app-title">
+          <span class="title-dot"></span>
+          <span id="appTitleText">DMX DIP CALCULATOR</span>
+        </div>
+
+        <div class="header-actions" id="headerControls">
+          <button type="button" class="icon-btn active" id="navCalcBtn" title="Calculateur">
+            <svg viewBox="0 0 24 24">
+              <rect x="4" y="2" width="16" height="20" rx="2" />
+              <line x1="8" y1="6" x2="16" y2="6" />
+              <line x1="8" y1="10" x2="8" y2="10.01" />
+              <line x1="12" y1="10" x2="12" y2="10.01" />
+              <line x1="16" y1="10" x2="16" y2="10.01" />
+              <line x1="8" y1="14" x2="8" y2="14.01" />
+              <line x1="12" y1="14" x2="12" y2="14.01" />
+              <line x1="16" y1="14" x2="16" y2="14.01" />
+              <line x1="8" y1="18" x2="12" y2="18" />
+              <line x1="16" y1="18" x2="16" y2="18.01" />
+            </svg>
+          </button>
+
+          <button type="button" class="icon-btn" id="navSavedBtn" title="Adresses sauvegardées">
+            <svg viewBox="0 0 24 24">
+              <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
+            </svg>
+            <span class="saved-badge hidden" id="savedBadge">0</span>
+          </button>
+
+          <button type="button" class="icon-btn" id="navSettingsBtn" title="Paramètres">
+            <svg viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="3" />
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+            </svg>
+          </button>
+
+          <div class="win-controls">
+            <button type="button" class="win-btn" id="winMinBtn" title="Réduire">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <line x1="5" y1="12" x2="19" y2="12" />
+              </svg>
+            </button>
+            <button type="button" class="win-btn close" id="winCloseBtn" title="Fermer">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <line x1="18" y1="6" x2="6" y2="18" />
+                <line x1="6" y1="6" x2="18" y2="18" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- ======================================================================
+           VUE 1 : CALCULATEUR DMX PRINCIPAL
+           ====================================================================== -->
+      <main class="view-section active" id="viewCalculator">
+        <div class="panel-card address-section">
+          <div class="panel-header">
+            <span class="panel-label" id="lblDmxAddress">Adresse DMX (0 – 511)</span>
+            <div class="header-mini-actions">
+              <button type="button" class="action-pill" id="resetBtn" title="Remettre à 0">
+                <svg viewBox="0 0 24 24">
+                  <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                  <path d="M3 3v5h5" />
+                </svg>
+                <span id="lblResetBtn">Reset</span>
+              </button>
+              <button type="button" class="action-pill primary" id="saveCurrentBtn" title="Sauvegarder cette adresse">
+                <svg viewBox="0 0 24 24">
+                  <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" />
+                  <polyline points="17 21 17 13 7 13 7 21" />
+                  <polyline points="7 3 7 8 15 8" />
+                </svg>
+                <span id="lblSaveBtn">Sauvegarder</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="address-row">
+            <button type="button" class="step-btn" id="btnMinus" title="-1">-1</button>
+            <input type="number" id="numInput" min="0" max="511" value="1" inputmode="numeric" aria-label="Adresse DMX" />
+            <button type="button" class="step-btn" id="btnPlus" title="+1">+1</button>
+          </div>
+        </div>
+
+        <div class="dip-strip-wrapper">
+          <div class="dip-header">
+            <span>DIP SWITCH (1–9)</span>
+            <span class="on-badge">▲ ON</span>
+          </div>
+          <div class="switches-grid" id="switchesContainer"></div>
+        </div>
+
+        <div class="keypad-grid" id="keypadGrid">
+          <button type="button" class="key-btn" data-key="1">1</button>
+          <button type="button" class="key-btn" data-key="2">2</button>
+          <button type="button" class="key-btn" data-key="3">3</button>
+          <button type="button" class="key-btn" data-key="4">4</button>
+          <button type="button" class="key-btn" data-key="5">5</button>
+          <button type="button" class="key-btn" data-key="6">6</button>
+          <button type="button" class="key-btn" data-key="7">7</button>
+          <button type="button" class="key-btn" data-key="8">8</button>
+          <button type="button" class="key-btn" data-key="9">9</button>
+          <button type="button" class="key-btn key-clear" data-action="clear">C</button>
+          <button type="button" class="key-btn" data-key="0">0</button>
+          <button type="button" class="key-btn key-back" data-action="backspace" title="Effacer">
+            <svg viewBox="0 0 24 24">
+              <path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z" />
+              <line x1="18" y1="9" x2="12" y2="15" />
+              <line x1="12" y1="9" x2="18" y2="15" />
+            </svg>
+          </button>
+        </div>
+      </main>
+
+      <!-- ======================================================================
+           VUE 2 : ADRESSES SAUVEGARDÉES
+           ====================================================================== -->
+      <section class="view-section" id="viewSaved">
+        <div class="subview-header">
+          <span class="subview-title" id="lblSavedTitle">Adresses sauvegardées</span>
+          <button type="button" class="action-pill" id="backFromSavedBtn">← <span id="lblBackSaved">Retour</span></button>
+        </div>
+
+        <div class="saved-list" id="savedList"></div>
+      </section>
+
+      <!-- ======================================================================
+           VUE 3 : PARAMÈTRES (PERSONNALISATION)
+           ====================================================================== -->
+      <section class="view-section" id="viewSettings">
+        <div class="subview-header">
+          <span class="subview-title" id="lblSettingsTitle">Paramètres</span>
+          <div class="header-mini-actions">
+            <button type="button" class="action-pill" id="resetSettingsBtn" title="Rétablir les paramètres par défaut">
+              <svg viewBox="0 0 24 24">
+                <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                <path d="M3 3v5h5" />
+              </svg>
+              <span id="lblDefaultBtn">Défaut</span>
+            </button>
+            <button type="button" class="action-pill" id="backFromSettingsBtn">← <span id="lblBackSettings">Retour</span></button>
+          </div>
+        </div>
+
+        <div class="settings-stack">
+          <div class="setting-row">
+            <div class="setting-text">
+              <span class="setting-title" id="lblThemeTitle">Thème de l'interface</span>
+              <span class="setting-desc" id="lblThemeDesc">Apparence générale de la fenêtre</span>
+            </div>
+            <div class="segmented-control" id="uiThemeControl">
+              <button type="button" class="seg-btn active" data-theme="dark" id="btnThemeDark">Sombre</button>
+              <button type="button" class="seg-btn" data-theme="light" id="btnThemeLight">Clair</button>
+            </div>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-text">
+              <span class="setting-title" id="lblDipColorTitle">Couleur du boîtier DIP</span>
+              <span class="setting-desc" id="lblDipColorDesc">Noir, rouge ou bleu</span>
+            </div>
+            <div class="color-swatches" id="dipColorControl">
+              <button type="button" class="swatch-btn active" data-color="black" title="Noir"></button>
+              <button type="button" class="swatch-btn" data-color="red" title="Rouge"></button>
+              <button type="button" class="swatch-btn" data-color="blue" title="Bleu"></button>
+            </div>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-text">
+              <span class="setting-title" id="lblKeypadTitle">Clavier numérique</span>
+              <span class="setting-desc" id="lblKeypadDesc">Afficher ou masquer le pavé 0–9</span>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" id="toggleKeypad" checked />
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-text">
+              <span class="setting-title" id="lblScaleTitle">Résolution</span>
+              <span class="setting-desc" id="lblScaleDesc">Taille de l'interface (50% à 300%)</span>
+            </div>
+            <div class="scale-control">
+              <button type="button" class="scale-step-btn" id="btnScaleDown" title="Réduire de 10%">−</button>
+              <span class="scale-value-pill" id="scaleValueDisplay">100%</span>
+              <button type="button" class="scale-step-btn" id="btnScaleUp" title="Agrandir de 10%">+</button>
+            </div>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-text">
+              <span class="setting-title" id="lblLangTitle">Langue</span>
+              <span class="setting-desc" id="lblLangDesc">Langue de l'interface</span>
+            </div>
+            <select class="lang-select" id="langSelect" aria-label="Langue">
+              <option value="fr">Français</option>
+              <option value="en">English</option>
+              <option value="de">Deutsch</option>
+              <option value="es">Español</option>
+            </select>
+          </div>
+
+          <div class="setting-row" id="topBannerSettingRow">
+            <div class="setting-text">
+              <span class="setting-title" id="lblBannerTitle">Bannière d'installation</span>
+              <span class="setting-desc" id="lblBannerDesc">Afficher le bouton en haut de la page</span>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" id="toggleTopBanner" checked />
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================================================================
+           MODALE DE RENOMMAGE / SAUVEGARDE
+           ====================================================================== -->
+      <div class="modal-backdrop" id="nameModal">
+        <div class="modal-card">
+          <div class="modal-title" id="modalTitle">Nommer cette adresse</div>
+          <input type="text" class="modal-input" id="modalInput" placeholder="Ex: Lyre Spot 1, Wash Face..." maxlength="40" />
+          <div class="modal-actions">
+            <button type="button" class="action-pill" id="modalCancelBtn">Annuler</button>
+            <button type="button" class="action-pill primary" id="modalConfirmBtn">Enregistrer</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ======================================================================
+           MODALE DE CONFIRMATION (SUPPRESSION / RESET PARAMÈTRES)
+           ====================================================================== -->
+      <div class="modal-backdrop" id="confirmModal">
+        <div class="modal-card">
+          <div class="modal-title" id="confirmTitle">Confirmer</div>
+          <div class="setting-desc" id="confirmMessage" style="font-size: 12.5px; line-height: 1.45;"></div>
+          <div class="modal-actions">
+            <button type="button" class="action-pill" id="confirmCancelBtn">Annuler</button>
+            <button type="button" class="action-pill primary" id="confirmOkBtn">Confirmer</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="toast" id="toast"></div>
+    </div>
+  </div>
+
+  <!-- Client NeutralinoJS (uniquement actif en mode desktop) -->
+  <script src="js/neutralino.js"></script>
+
+  <script>
+    /* ==========================================================================
+       TRADUCTIONS MULTI-LANGUES (FR / EN / DE / ES)
+       ========================================================================== */
+    const TRANSLATIONS = {
+      fr: {
+        appTitle: "Calculateur DMX / DIP Switch",
+        headerTitle: "DMX DIP CALCULATOR",
+        navCalc: "Calculateur",
+        navSaved: "Adresses sauvegardées",
+        navSettings: "Paramètres",
+        dmxAddress: "Adresse DMX (0 – 511)",
+        reset: "Reset",
+        save: "Sauvegarder",
+        backspace: "Effacer",
+        savedTitle: "Adresses sauvegardées",
+        back: "Retour",
+        settingsTitle: "Paramètres",
+        defaultBtn: "Défaut",
+        themeTitle: "Thème de l'interface",
+        themeDesc: "Apparence générale de la fenêtre",
+        themeDark: "Sombre",
+        themeLight: "Clair",
+        dipColorTitle: "Couleur du boîtier DIP",
+        dipColorDesc: "Noir, rouge ou bleu",
+        keypadTitle: "Clavier numérique",
+        keypadDesc: "Afficher ou masquer le pavé 0–9",
+        scaleTitle: "Résolution",
+        scaleDesc: "Taille de l'interface (50% à 300%)",
+        langTitle: "Langue",
+        langDesc: "Langue de l'interface",
+        bannerTitle: "Bannière d'installation",
+        bannerDesc: "Afficher le bouton en haut de la page",
+        bannerHiddenNotice: "Masqué, vous pouvez l'afficher dans paramètres",
+        hideBanner: "Masquer la bannière",
+        cancel: "Annuler",
+        confirm: "Confirmer",
+        saveBtn: "Enregistrer",
+        modalSaveTitle: "Sauvegarder l'adresse DMX {addr}",
+        modalRenameTitle: "Renommer l'adresse DMX {addr}",
+        modalPlaceholder: "Ex: Lyre Spot 1, Wash Face...",
+        defaultProjectName: "Projecteur #{n}",
+        emptySaved: "Aucune adresse sauvegardée.<br>Cliquez sur <strong>Sauvegarder</strong> dans le calculateur pour mémoriser vos réglages.",
+        renameTooltip: "Renommer",
+        deleteTooltip: "Supprimer",
+        deleteTitle: "Supprimer cette adresse",
+        deleteMsg: "Voulez-vous vraiment supprimer « {name} » (DMX {addr}) ?",
+        resetSettingsTitle: "Paramètres par défaut",
+        resetSettingsMsg: "Rétablir le thème sombre, le boîtier noir, le clavier affiché et la résolution à 100% ?",
+        toastResetZero: "Adresse remise à 0",
+        toastSaved: "Adresse {addr} sauvegardée",
+        toastRenamed: "Nom mis à jour",
+        toastDeleted: "Adresse supprimée",
+        toastLoaded: "DMX {addr} chargé",
+        toastSettingsReset: "Paramètres par défaut rétablis",
+        toastInstalled: "Application installée !",
+        installDesktop: "Télécharger l'application",
+        installMobile: "Ajouter à l'écran d'accueil",
+        iosHint: "Sur iPhone / iPad : appuyez sur le bouton <strong>Partager</strong> (carré avec flèche vers le haut) puis choisissez <strong>Sur l'écran d'accueil</strong>.",
+        manualDesktopHint: "Pour installer l'application : cliquez sur l'icône d'installation dans la barre d'adresse de votre navigateur (ou menu ⋮ → Installer l'application).",
+        manualMobileHint: "Pour ajouter l'application à l'écran d'accueil : ouvrez le menu de votre navigateur (⋮) et appuyez sur « Ajouter à l'écran d'accueil » ou « Installer l'application ».",
+        swatchBlack: "Noir",
+        swatchRed: "Rouge",
+        swatchBlue: "Bleu"
+      },
+      en: {
+        appTitle: "DMX / DIP Switch Calculator",
+        headerTitle: "DMX DIP CALCULATOR",
+        navCalc: "Calculator",
+        navSaved: "Saved addresses",
+        navSettings: "Settings",
+        dmxAddress: "DMX Address (0 – 511)",
+        reset: "Reset",
+        save: "Save",
+        backspace: "Delete",
+        savedTitle: "Saved addresses",
+        back: "Back",
+        settingsTitle: "Settings",
+        defaultBtn: "Default",
+        themeTitle: "Interface theme",
+        themeDesc: "Overall window appearance",
+        themeDark: "Dark",
+        themeLight: "Light",
+        dipColorTitle: "DIP switch color",
+        dipColorDesc: "Black, red or blue",
+        keypadTitle: "Numeric keypad",
+        keypadDesc: "Show or hide the 0–9 keypad",
+        scaleTitle: "Resolution",
+        scaleDesc: "Interface zoom (50% to 300%)",
+        langTitle: "Language",
+        langDesc: "Interface language",
+        bannerTitle: "Install banner",
+        bannerDesc: "Show the button at the top of the page",
+        bannerHiddenNotice: "Hidden, you can show it again in settings",
+        hideBanner: "Hide banner",
+        cancel: "Cancel",
+        confirm: "Confirm",
+        saveBtn: "Save",
+        modalSaveTitle: "Save DMX address {addr}",
+        modalRenameTitle: "Rename DMX address {addr}",
+        modalPlaceholder: "E.g. Spot Moving Head 1, Front Wash...",
+        defaultProjectName: "Fixture #{n}",
+        emptySaved: "No saved addresses.<br>Click <strong>Save</strong> in the calculator to store your settings.",
+        renameTooltip: "Rename",
+        deleteTooltip: "Delete",
+        deleteTitle: "Delete this address",
+        deleteMsg: "Do you really want to delete “{name}” (DMX {addr})?",
+        resetSettingsTitle: "Default settings",
+        resetSettingsMsg: "Restore dark theme, black casing, visible keypad and 100% resolution?",
+        toastResetZero: "Address reset to 0",
+        toastSaved: "Address {addr} saved",
+        toastRenamed: "Name updated",
+        toastDeleted: "Address deleted",
+        toastLoaded: "DMX {addr} loaded",
+        toastSettingsReset: "Default settings restored",
+        toastInstalled: "App installed!",
+        installDesktop: "Download the app",
+        installMobile: "Add to Home Screen",
+        iosHint: "On iPhone / iPad: tap the <strong>Share</strong> button (square with upward arrow) and select <strong>Add to Home Screen</strong>.",
+        manualDesktopHint: "To install the app: click the install icon in your browser's address bar (or menu ⋮ → Install app).",
+        manualMobileHint: "To add the app to your home screen: open your browser menu (⋮) and tap “Add to Home screen” or “Install app”.",
+        swatchBlack: "Black",
+        swatchRed: "Red",
+        swatchBlue: "Blue"
+      },
+      de: {
+        appTitle: "DMX / DIP-Schalter Rechner",
+        headerTitle: "DMX DIP CALCULATOR",
+        navCalc: "Rechner",
+        navSaved: "Gespeicherte Adressen",
+        navSettings: "Einstellungen",
+        dmxAddress: "DMX-Adresse (0 – 511)",
+        reset: "Reset",
+        save: "Speichern",
+        backspace: "Löschen",
+        savedTitle: "Gespeicherte Adressen",
+        back: "Zurück",
+        settingsTitle: "Einstellungen",
+        defaultBtn: "Standard",
+        themeTitle: "Oberflächendesign",
+        themeDesc: "Allgemeines Erscheinungsbild",
+        themeDark: "Dunkel",
+        themeLight: "Hell",
+        dipColorTitle: "DIP-Gehäusefarbe",
+        dipColorDesc: "Schwarz, Rot oder Blau",
+        keypadTitle: "Ziffernblock",
+        keypadDesc: "Tastenfeld 0–9 ein- oder ausblenden",
+        scaleTitle: "Auflösung",
+        scaleDesc: "Oberflächengröße (50% bis 300%)",
+        langTitle: "Sprache",
+        langDesc: "Sprache der Benutzeroberfläche",
+        bannerTitle: "Installationsbanner",
+        bannerDesc: "Schaltfläche oben auf der Seite anzeigen",
+        bannerHiddenNotice: "Ausgeblendet, in den Einstellungen wieder aktivierbar",
+        hideBanner: "Banner ausblenden",
+        cancel: "Abbrechen",
+        confirm: "Bestätigen",
+        saveBtn: "Speichern",
+        modalSaveTitle: "DMX-Adresse {addr} speichern",
+        modalRenameTitle: "DMX-Adresse {addr} umbenennen",
+        modalPlaceholder: "Z. B. Moving Head 1, Frontlicht...",
+        defaultProjectName: "Scheinwerfer #{n}",
+        emptySaved: "Keine gespeicherten Adressen.<br>Klicken Sie im Rechner auf <strong>Speichern</strong>, um Ihre Einstellungen zu sichern.",
+        renameTooltip: "Umbenennen",
+        deleteTooltip: "Löschen",
+        deleteTitle: "Adresse löschen",
+        deleteMsg: "Möchten Sie „{name}“ (DMX {addr}) wirklich löschen?",
+        resetSettingsTitle: "Standardeinstellungen",
+        resetSettingsMsg: "Dunkles Design, schwarzes Gehäuse, Ziffernblock und 100% Auflösung wiederherstellen?",
+        toastResetZero: "Adresse auf 0 zurückgesetzt",
+        toastSaved: "Adresse {addr} gespeichert",
+        toastRenamed: "Name aktualisiert",
+        toastDeleted: "Adresse gelöscht",
+        toastLoaded: "DMX {addr} geladen",
+        toastSettingsReset: "Standardeinstellungen wiederhergestellt",
+        toastInstalled: "App installiert!",
+        installDesktop: "App herunterladen",
+        installMobile: "Zum Startbildschirm",
+        iosHint: "Auf iPhone / iPad: Tippen Sie auf <strong>Teilen</strong> (Quadrat mit Pfeil nach oben) und wählen Sie <strong>Zum Home-Bildschirm</strong>.",
+        manualDesktopHint: "App installieren: Klicken Sie auf das Installationssymbol in der Adressleiste Ihres Browsers (oder Menü ⋮ → App installieren).",
+        manualMobileHint: "Zum Startbildschirm hinzufügen: Öffnen Sie das Browser-Menü (⋮) und tippen Sie auf „Zum Startbildschirm hinzufügen“.",
+        swatchBlack: "Schwarz",
+        swatchRed: "Rot",
+        swatchBlue: "Blau"
+      },
+      es: {
+        appTitle: "Calculadora DMX / DIP Switch",
+        headerTitle: "DMX DIP CALCULATOR",
+        navCalc: "Calculadora",
+        navSaved: "Direcciones guardadas",
+        navSettings: "Ajustes",
+        dmxAddress: "Dirección DMX (0 – 511)",
+        reset: "Reset",
+        save: "Guardar",
+        backspace: "Borrar",
+        savedTitle: "Direcciones guardadas",
+        back: "Volver",
+        settingsTitle: "Ajustes",
+        defaultBtn: "Por defecto",
+        themeTitle: "Tema de la interfaz",
+        themeDesc: "Apariencia general de la ventana",
+        themeDark: "Oscuro",
+        themeLight: "Claro",
+        dipColorTitle: "Color del bloque DIP",
+        dipColorDesc: "Negro, rojo o azul",
+        keypadTitle: "Teclado numérico",
+        keypadDesc: "Mostrar u ocultar el teclado 0–9",
+        scaleTitle: "Resolución",
+        scaleDesc: "Tamaño de la interfaz (50% a 300%)",
+        langTitle: "Idioma",
+        langDesc: "Idioma de la interfaz",
+        bannerTitle: "Banner de instalación",
+        bannerDesc: "Mostrar el botón en la parte superior",
+        bannerHiddenNotice: "Oculto, puedes volver a mostrarlo en ajustes",
+        hideBanner: "Ocultar banner",
+        cancel: "Cancelar",
+        confirm: "Confirmar",
+        saveBtn: "Guardar",
+        modalSaveTitle: "Guardar dirección DMX {addr}",
+        modalRenameTitle: "Renombrar dirección DMX {addr}",
+        modalPlaceholder: "Ej: Cabeza Móvil 1, Wash Frontal...",
+        defaultProjectName: "Foco #{n}",
+        emptySaved: "No hay direcciones guardadas.<br>Haz clic en <strong>Guardar</strong> en la calculadora para almacenar tus ajustes.",
+        renameTooltip: "Renombrar",
+        deleteTooltip: "Eliminar",
+        deleteTitle: "Eliminar esta dirección",
+        deleteMsg: "¿Seguro que deseas eliminar «{name}» (DMX {addr})?",
+        resetSettingsTitle: "Ajustes por defecto",
+        resetSettingsMsg: "¿Restaurar el tema oscuro, bloque negro, teclado visible y resolución al 100%?",
+        toastResetZero: "Dirección puesta a 0",
+        toastSaved: "Dirección {addr} guardada",
+        toastRenamed: "Nombre actualizado",
+        toastDeleted: "Dirección eliminada",
+        toastLoaded: "DMX {addr} cargado",
+        toastSettingsReset: "Ajustes por defecto restaurados",
+        toastInstalled: "¡Aplicación instalada!",
+        installDesktop: "Descargar la aplicación",
+        installMobile: "Añadir a pantalla de inicio",
+        iosHint: "En iPhone / iPad: pulsa el botón <strong>Compartir</strong> (cuadrado con flecha hacia arriba) y elige <strong>Añadir a pantalla de inicio</strong>.",
+        manualDesktopHint: "Para instalar la aplicación: haz clic en el icono de instalación en la barra de direcciones (o menú ⋮ → Instalar aplicación).",
+        manualMobileHint: "Para añadir a la pantalla de inicio: abre el menú de tu navegador (⋮) y pulsa «Añadir a pantalla de inicio».",
+        swatchBlack: "Negro",
+        swatchRed: "Rojo",
+        swatchBlue: "Azul"
+      }
+    };
+
+    const STORAGE_KEYS = {
+      ADDRESS: "dmx_calc_last_address_v1",
+      SAVED: "dmx_calc_saved_list_v1",
+      SETTINGS: "dmx_calc_settings_v1"
+    };
+
+    const DEFAULT_SETTINGS = {
+      uiTheme: "dark",
+      dipColor: "black",
+      showKeypad: true,
+      uiScale: 100,
+      language: "fr",
+      showTopBanner: true
+    };
+
+    let currentAddress = 1;
+    let savedAddresses = [];
+    let settings = { ...DEFAULT_SETTINGS };
+    let isFreshDigitEntry = true;
+    let modalMode = null;
+    let editingItemId = null;
+    let pendingConfirmAction = null;
+    let toastTimer = null;
+    let standardViewHeight = 0;
+
+    function t(key, vars = {}) {
+      const lang = TRANSLATIONS[settings.language] ? settings.language : "fr";
+      let str = TRANSLATIONS[lang][key] || TRANSLATIONS.fr[key] || key;
+      Object.entries(vars).forEach(([k, v]) => {
+        str = str.replace(`{${k}}`, v);
+      });
+      return str;
+    }
+
+    const switchesContainer = document.getElementById("switchesContainer");
+    const numInput = document.getElementById("numInput");
+    const keypadGrid = document.getElementById("keypadGrid");
+    const savedBadge = document.getElementById("savedBadge");
+    const savedListEl = document.getElementById("savedList");
+    const toastEl = document.getElementById("toast");
+
+    const viewCalculator = document.getElementById("viewCalculator");
+    const viewSaved = document.getElementById("viewSaved");
+    const viewSettings = document.getElementById("viewSettings");
+    const navCalcBtn = document.getElementById("navCalcBtn");
+    const navSavedBtn = document.getElementById("navSavedBtn");
+    const navSettingsBtn = document.getElementById("navSettingsBtn");
+
+    const nameModal = document.getElementById("nameModal");
+    const modalTitle = document.getElementById("modalTitle");
+    const modalInput = document.getElementById("modalInput");
+
+    const confirmModal = document.getElementById("confirmModal");
+    const confirmTitle = document.getElementById("confirmTitle");
+    const confirmMessage = document.getElementById("confirmMessage");
+
+    const switchElements = [];
+
+    function initSwitches() {
+      switchesContainer.innerHTML = "";
+      switchElements.length = 0;
+
+      for (let i = 0; i < 10; i++) {
+        const isTenth = i === 9;
+        const bitValue = isTenth ? "" : (1 << i);
+
+        const col = document.createElement("div");
+        col.className = "switch-col" + (isTenth ? " disabled" : "");
+
+        const valLabel = document.createElement("div");
+        valLabel.className = "switch-value";
+        valLabel.textContent = isTenth ? "—" : bitValue;
+
+        const track = document.createElement("div");
+        track.className = "switch-track";
+        track.setAttribute("role", "switch");
+        track.setAttribute("aria-checked", "false");
+        track.setAttribute("aria-label", isTenth ? "Switch 10" : `Switch ${i + 1} (${bitValue})`);
+
+        const thumb = document.createElement("div");
+        thumb.className = "switch-thumb";
+        track.appendChild(thumb);
+
+        const footer = document.createElement("div");
+        footer.className = "switch-footer";
+
+        const idx = document.createElement("span");
+        idx.className = "switch-index";
+        idx.textContent = i + 1;
+
+        const state = document.createElement("span");
+        state.className = "switch-state";
+        state.textContent = isTenth ? "N/A" : "OFF";
+
+        footer.appendChild(idx);
+        footer.appendChild(state);
+
+        col.appendChild(valLabel);
+        col.appendChild(track);
+        col.appendChild(footer);
+        switchesContainer.appendChild(col);
+
+        if (!isTenth) {
+          track.addEventListener("click", () => {
+            const nextAddress = currentAddress ^ (1 << i);
+            isFreshDigitEntry = true;
+            setAddress(nextAddress, true);
+          });
+          switchElements.push({ col, track, state, bitIndex: i });
+        }
+      }
+    }
+
+    function setAddress(val, updateInput = true) {
+      let num = parseInt(val, 10);
+      if (isNaN(num)) num = 0;
+      num = Math.max(0, Math.min(511, num));
+      currentAddress = num;
+
+      if (updateInput) {
+        numInput.value = num;
+      }
+
+      for (let i = 0; i < 9; i++) {
+        const isOn = ((num >> i) & 1) === 1;
+        const sw = switchElements[i];
+        sw.col.classList.toggle("active", isOn);
+        sw.track.setAttribute("aria-checked", isOn ? "true" : "false");
+        sw.state.textContent = isOn ? "ON" : "OFF";
+      }
+
+      try {
+        localStorage.setItem(STORAGE_KEYS.ADDRESS, String(num));
+      } catch (e) {}
+    }
+
+    function formatDipBinary(addr) {
+      let bits = "";
+      for (let i = 0; i < 9; i++) {
+        bits += ((addr >> i) & 1) ? "1" : "0";
+      }
+      return `DIP: ${bits}`;
+    }
+
+    function appendDigit(digitStr) {
+      const currentStr = String(currentAddress);
+      let candidateStr;
+
+      if (isFreshDigitEntry || currentStr === "0") {
+        candidateStr = digitStr;
+      } else {
+        candidateStr = currentStr + digitStr;
+      }
+
+      let candidate = parseInt(candidateStr, 10);
+      if (candidate > 511) {
+        candidate = parseInt(digitStr, 10);
+      }
+
+      isFreshDigitEntry = false;
+      setAddress(candidate, true);
+    }
+
+    function backspaceDigit() {
+      const str = String(currentAddress);
+      if (str.length <= 1) {
+        setAddress(0, true);
+        isFreshDigitEntry = true;
+      } else {
+        setAddress(parseInt(str.slice(0, -1), 10), true);
+        isFreshDigitEntry = false;
+      }
+    }
+
+    function clearAddress() {
+      setAddress(0, true);
+      isFreshDigitEntry = true;
+    }
+
+    function switchView(viewName) {
+      [viewCalculator, viewSaved, viewSettings].forEach(el => el.classList.remove("active"));
+      [navCalcBtn, navSavedBtn, navSettingsBtn].forEach(btn => btn.classList.remove("active"));
+
+      if (viewName === "saved") {
+        renderSavedList();
+        viewSaved.classList.add("active");
+        navSavedBtn.classList.add("active");
+      } else if (viewName === "settings") {
+        viewSettings.classList.add("active");
+        navSettingsBtn.classList.add("active");
+      } else {
+        viewCalculator.classList.add("active");
+        navCalcBtn.classList.add("active");
+        syncStandardViewSize();
+      }
+    }
+
+    function measureFullCalculatorHeight() {
+      const prevCalcDisplay = viewCalculator.style.display;
+      const prevCalcHeight = viewCalculator.style.height;
+      const prevKeypadDisplay = keypadGrid.style.display;
+
+      viewCalculator.style.display = "flex";
+      viewCalculator.style.height = "auto";
+      keypadGrid.style.display = "grid";
+
+      const fullHeight = Math.ceil(viewCalculator.getBoundingClientRect().height);
+
+      viewCalculator.style.display = prevCalcDisplay;
+      viewCalculator.style.height = prevCalcHeight;
+      keypadGrid.style.display = prevKeypadDisplay;
+
+      return fullHeight;
+    }
+
+    function syncStandardViewSize() {
+      const isNeutralino = typeof window.NL_PORT !== "undefined" || document.documentElement.classList.contains("is-neutralino");
+      if (!isNeutralino && window.innerWidth <= 600) {
+        viewCalculator.style.height = "";
+        viewSaved.style.height = "";
+        viewSettings.style.height = "";
+        return;
+      }
+      const h = measureFullCalculatorHeight();
+      if (h > 0) {
+        standardViewHeight = h;
+        viewCalculator.style.height = `${standardViewHeight}px`;
+        viewSaved.style.height = `${standardViewHeight}px`;
+        viewSettings.style.height = `${standardViewHeight}px`;
+      }
+    }
+
+    function loadSavedAddresses() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.SAVED);
+        savedAddresses = raw ? JSON.parse(raw) : [];
+        if (!Array.isArray(savedAddresses)) savedAddresses = [];
+      } catch (e) {
+        savedAddresses = [];
+      }
+      updateSavedBadge();
+    }
+
+    function persistSavedAddresses() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.SAVED, JSON.stringify(savedAddresses));
+      } catch (e) {}
+      updateSavedBadge();
+    }
+
+    function updateSavedBadge() {
+      const count = savedAddresses.length;
+      savedBadge.textContent = count;
+      savedBadge.classList.toggle("hidden", count === 0);
+    }
+
+    function openNameModal(mode, itemId = null) {
+      modalMode = mode;
+      editingItemId = itemId;
+
+      if (mode === "create") {
+        modalTitle.textContent = t("modalSaveTitle", { addr: currentAddress });
+        modalInput.value = t("defaultProjectName", { n: savedAddresses.length + 1 });
+      } else if (mode === "rename") {
+        const item = savedAddresses.find(x => x.id === itemId);
+        if (!item) return;
+        modalTitle.textContent = t("modalRenameTitle", { addr: item.address });
+        modalInput.value = item.name;
+      }
+
+      nameModal.classList.add("open");
+      setTimeout(() => {
+        modalInput.focus();
+        modalInput.select();
+      }, 30);
+    }
+
+    function closeNameModal() {
+      nameModal.classList.remove("open");
+      modalMode = null;
+      editingItemId = null;
+    }
+
+    function openConfirmModal(title, message, onConfirm) {
+      confirmTitle.textContent = title;
+      confirmMessage.textContent = message;
+      pendingConfirmAction = onConfirm;
+      confirmModal.classList.add("open");
+    }
+
+    function closeConfirmModal() {
+      confirmModal.classList.remove("open");
+      pendingConfirmAction = null;
+    }
+
+    function confirmNameModal() {
+      const cleanName = modalInput.value.trim() || t("defaultProjectName", { n: savedAddresses.length + 1 });
+
+      if (modalMode === "create") {
+        savedAddresses.unshift({
+          id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+          name: cleanName,
+          address: currentAddress
+        });
+        persistSavedAddresses();
+        showToast(t("toastSaved", { addr: currentAddress }));
+      } else if (modalMode === "rename" && editingItemId) {
+        const item = savedAddresses.find(x => x.id === editingItemId);
+        if (item) {
+          item.name = cleanName;
+          persistSavedAddresses();
+          renderSavedList();
+          showToast(t("toastRenamed"));
+        }
+      }
+      closeNameModal();
+    }
+
+    function renderSavedList() {
+      savedListEl.innerHTML = "";
+
+      if (savedAddresses.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "saved-empty";
+        empty.innerHTML = t("emptySaved");
+        savedListEl.appendChild(empty);
+        return;
+      }
+
+      savedAddresses.forEach(item => {
+        const row = document.createElement("div");
+        row.className = "saved-item";
+
+        const info = document.createElement("div");
+        info.className = "saved-item-info";
+
+        const badge = document.createElement("div");
+        badge.className = "saved-addr-badge";
+        badge.textContent = item.address;
+
+        const meta = document.createElement("div");
+        meta.className = "saved-meta";
+
+        const nameEl = document.createElement("div");
+        nameEl.className = "saved-name";
+        nameEl.textContent = item.name;
+
+        const dipEl = document.createElement("div");
+        dipEl.className = "saved-dip-preview";
+        dipEl.textContent = formatDipBinary(item.address);
+
+        meta.appendChild(nameEl);
+        meta.appendChild(dipEl);
+        info.appendChild(badge);
+        info.appendChild(meta);
+
+        const actions = document.createElement("div");
+        actions.className = "saved-item-actions";
+
+        const renameBtn = document.createElement("button");
+        renameBtn.type = "button";
+        renameBtn.className = "mini-icon-btn";
+        renameBtn.title = t("renameTooltip");
+        renameBtn.innerHTML = `
+          <svg viewBox="0 0 24 24">
+            <path d="M12 20h9" />
+            <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
+          </svg>
+        `;
+        renameBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          openNameModal("rename", item.id);
+        });
+
+        const deleteBtn = document.createElement("button");
+        deleteBtn.type = "button";
+        deleteBtn.className = "mini-icon-btn danger";
+        deleteBtn.title = t("deleteTooltip");
+        deleteBtn.innerHTML = `
+          <svg viewBox="0 0 24 24">
+            <polyline points="3 6 5 6 21 6" />
+            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+          </svg>
+        `;
+        deleteBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          openConfirmModal(
+            t("deleteTitle"),
+            t("deleteMsg", { name: item.name, addr: item.address }),
+            () => {
+              savedAddresses = savedAddresses.filter(x => x.id !== item.id);
+              persistSavedAddresses();
+              renderSavedList();
+              showToast(t("toastDeleted"));
+            }
+          );
+        });
+
+        actions.appendChild(renameBtn);
+        actions.appendChild(deleteBtn);
+
+        row.appendChild(info);
+        row.appendChild(actions);
+
+        row.addEventListener("click", () => {
+          isFreshDigitEntry = true;
+          setAddress(item.address, true);
+          switchView("calculator");
+          showToast(t("toastLoaded", { addr: item.address }));
+        });
+
+        savedListEl.appendChild(row);
+      });
+    }
+
+    function applyTranslations() {
+      const lang = TRANSLATIONS[settings.language] ? settings.language : "fr";
+      document.documentElement.lang = lang;
+      document.title = t("appTitle");
+
+      document.getElementById("appTitleText").textContent = t("headerTitle");
+      navCalcBtn.title = t("navCalc");
+      navSavedBtn.title = t("navSaved");
+      navSettingsBtn.title = t("navSettings");
+
+      document.getElementById("lblDmxAddress").textContent = t("dmxAddress");
+      document.getElementById("lblResetBtn").textContent = t("reset");
+      document.getElementById("lblSaveBtn").textContent = t("save");
+      document.querySelector(".key-back").title = t("backspace");
+
+      document.getElementById("lblSavedTitle").textContent = t("savedTitle");
+      document.getElementById("lblBackSaved").textContent = t("back");
+
+      document.getElementById("lblSettingsTitle").textContent = t("settingsTitle");
+      document.getElementById("lblDefaultBtn").textContent = t("defaultBtn");
+      document.getElementById("lblBackSettings").textContent = t("back");
+
+      document.getElementById("lblThemeTitle").textContent = t("themeTitle");
+      document.getElementById("lblThemeDesc").textContent = t("themeDesc");
+      document.getElementById("btnThemeDark").textContent = t("themeDark");
+      document.getElementById("btnThemeLight").textContent = t("themeLight");
+
+      document.getElementById("lblDipColorTitle").textContent = t("dipColorTitle");
+      document.getElementById("lblDipColorDesc").textContent = t("dipColorDesc");
+
+      document.getElementById("lblKeypadTitle").textContent = t("keypadTitle");
+      document.getElementById("lblKeypadDesc").textContent = t("keypadDesc");
+
+      document.getElementById("lblScaleTitle").textContent = t("scaleTitle");
+      document.getElementById("lblScaleDesc").textContent = t("scaleDesc");
+
+      document.getElementById("lblLangTitle").textContent = t("langTitle");
+      document.getElementById("lblLangDesc").textContent = t("langDesc");
+
+      document.getElementById("lblBannerTitle").textContent = t("bannerTitle");
+      document.getElementById("lblBannerDesc").textContent = t("bannerDesc");
+      document.getElementById("pwaHideBtn").title = t("hideBanner");
+      document.getElementById("pwaHiddenNotice").textContent = t("bannerHiddenNotice");
+
+      document.getElementById("modalCancelBtn").textContent = t("cancel");
+      document.getElementById("modalConfirmBtn").textContent = t("saveBtn");
+      modalInput.placeholder = t("modalPlaceholder");
+      document.getElementById("confirmCancelBtn").textContent = t("cancel");
+      document.getElementById("confirmOkBtn").textContent = t("confirm");
+
+      const swatches = document.querySelectorAll("#dipColorControl .swatch-btn");
+      swatches.forEach(btn => {
+        if (btn.dataset.color === "black") btn.title = t("swatchBlack");
+        if (btn.dataset.color === "red") btn.title = t("swatchRed");
+        if (btn.dataset.color === "blue") btn.title = t("swatchBlue");
+      });
+
+      const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+      const installLabelEl = document.getElementById("pwaInstallLabel");
+      const installBtnEl = document.getElementById("pwaInstallBtn");
+      const iosHintEl = document.getElementById("iosInstallHint");
+      if (installLabelEl && installBtnEl) {
+        const txt = isMobile ? t("installMobile") : t("installDesktop");
+        installLabelEl.textContent = txt;
+        installBtnEl.title = txt;
+      }
+      if (iosHintEl) {
+        iosHintEl.innerHTML = t("iosHint");
+      }
+
+      if (viewSaved.classList.contains("active")) {
+        renderSavedList();
+      }
+    }
+
+    function loadSettings() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.SETTINGS);
+        if (raw) {
+          settings = { ...DEFAULT_SETTINGS, ...JSON.parse(raw) };
+        }
+      } catch (e) {
+        settings = { ...DEFAULT_SETTINGS };
+      }
+      if (!TRANSLATIONS[settings.language]) {
+        settings.language = "fr";
+      }
+      applySettings();
+    }
+
+    function persistSettings() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(settings));
+      } catch (e) {}
+    }
+
+    function applySettings() {
+      document.body.setAttribute("data-ui-theme", settings.uiTheme);
+      document.body.setAttribute("data-dip-color", settings.dipColor);
+
+      document.querySelectorAll("#uiThemeControl .seg-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.theme === settings.uiTheme);
+      });
+
+      document.querySelectorAll("#dipColorControl .swatch-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.color === settings.dipColor);
+      });
+
+      const toggleKeypad = document.getElementById("toggleKeypad");
+      toggleKeypad.checked = settings.showKeypad;
+      keypadGrid.classList.toggle("hidden", !settings.showKeypad);
+
+      const clampedScale = Math.max(50, Math.min(300, Number(settings.uiScale) || 100));
+      settings.uiScale = clampedScale;
+      document.getElementById("scaleValueDisplay").textContent = `${clampedScale}%`;
+      document.documentElement.style.zoom = `${clampedScale}%`;
+
+      const langSelect = document.getElementById("langSelect");
+      if (langSelect) {
+        langSelect.value = settings.language;
+      }
+
+      const showTopBanner = settings.showTopBanner !== false;
+      const toggleTopBanner = document.getElementById("toggleTopBanner");
+      if (toggleTopBanner) {
+        toggleTopBanner.checked = showTopBanner;
+      }
+      if (typeof syncTopBannerVisibility === "function") {
+        syncTopBannerVisibility(showTopBanner);
+      }
+
+      applyTranslations();
+      syncStandardViewSize();
+      syncNeutralinoWindowSize();
+    }
+
+    function showToast(message) {
+      toastEl.textContent = message;
+      toastEl.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastEl.classList.remove("show");
+      }, 1900);
+    }
+
+    document.getElementById("btnMinus").addEventListener("click", () => {
+      isFreshDigitEntry = true;
+      setAddress(currentAddress - 1, true);
+    });
+
+    document.getElementById("btnPlus").addEventListener("click", () => {
+      isFreshDigitEntry = true;
+      setAddress(currentAddress + 1, true);
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      clearAddress();
+      showToast(t("toastResetZero"));
+    });
+
+    document.getElementById("saveCurrentBtn").addEventListener("click", () => {
+      openNameModal("create");
+    });
+
+    numInput.addEventListener("focus", () => {
+      numInput.select();
+    });
+
+    numInput.addEventListener("input", () => {
+      const cleaned = numInput.value.replace(/\D/g, "");
+      if (cleaned === "") {
+        setAddress(0, false);
+        return;
+      }
+      let val = parseInt(cleaned, 10);
+      if (val > 511) val = 511;
+      setAddress(val, true);
+    });
+
+    numInput.addEventListener("blur", () => {
+      numInput.value = currentAddress;
+      isFreshDigitEntry = true;
+    });
+
+    document.querySelectorAll(".key-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const key = btn.dataset.key;
+        const action = btn.dataset.action;
+        if (key !== undefined) {
+          appendDigit(key);
+        } else if (action === "clear") {
+          clearAddress();
+        } else if (action === "backspace") {
+          backspaceDigit();
+        }
+      });
+    });
+
+    navCalcBtn.addEventListener("click", () => switchView("calculator"));
+    navSavedBtn.addEventListener("click", () => switchView("saved"));
+    navSettingsBtn.addEventListener("click", () => switchView("settings"));
+    document.getElementById("backFromSavedBtn").addEventListener("click", () => switchView("calculator"));
+    document.getElementById("backFromSettingsBtn").addEventListener("click", () => switchView("calculator"));
+
+    document.getElementById("resetSettingsBtn").addEventListener("click", () => {
+      openConfirmModal(
+        t("resetSettingsTitle"),
+        t("resetSettingsMsg"),
+        () => {
+          const currentLang = settings.language;
+          settings = { ...DEFAULT_SETTINGS, language: currentLang };
+          persistSettings();
+          applySettings();
+          showToast(t("toastSettingsReset"));
+        }
+      );
+    });
+
+    document.querySelectorAll("#uiThemeControl .seg-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        settings.uiTheme = btn.dataset.theme;
+        persistSettings();
+        applySettings();
+      });
+    });
+
+    document.querySelectorAll("#dipColorControl .swatch-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        settings.dipColor = btn.dataset.color;
+        persistSettings();
+        applySettings();
+      });
+    });
+
+    document.getElementById("toggleKeypad").addEventListener("change", (e) => {
+      settings.showKeypad = e.target.checked;
+      persistSettings();
+      applySettings();
+    });
+
+    document.getElementById("btnScaleDown").addEventListener("click", () => {
+      settings.uiScale = Math.max(50, settings.uiScale - 10);
+      persistSettings();
+      applySettings();
+    });
+
+    document.getElementById("btnScaleUp").addEventListener("click", () => {
+      settings.uiScale = Math.min(300, settings.uiScale + 10);
+      persistSettings();
+      applySettings();
+    });
+
+    document.getElementById("langSelect").addEventListener("change", (e) => {
+      settings.language = e.target.value;
+      persistSettings();
+      applySettings();
+    });
+
+    document.getElementById("toggleTopBanner").addEventListener("change", (e) => {
+      settings.showTopBanner = e.target.checked;
+      persistSettings();
+      applySettings();
+    });
+
+    document.getElementById("modalCancelBtn").addEventListener("click", closeNameModal);
+    document.getElementById("modalConfirmBtn").addEventListener("click", confirmNameModal);
+    nameModal.addEventListener("click", (e) => {
+      if (e.target === nameModal) closeNameModal();
+    });
+    modalInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        confirmNameModal();
+      } else if (e.key === "Escape") {
+        closeNameModal();
+      }
+    });
+
+    document.getElementById("confirmCancelBtn").addEventListener("click", closeConfirmModal);
+    document.getElementById("confirmOkBtn").addEventListener("click", () => {
+      const fn = pendingConfirmAction;
+      closeConfirmModal();
+      if (typeof fn === "function") fn();
+    });
+    confirmModal.addEventListener("click", (e) => {
+      if (e.target === confirmModal) closeConfirmModal();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (nameModal.classList.contains("open") || confirmModal.classList.contains("open")) return;
+      if (document.activeElement === numInput) {
+        if (e.key === "ArrowUp") {
+          e.preventDefault();
+          setAddress(currentAddress + 1, true);
+        } else if (e.key === "ArrowDown") {
+          e.preventDefault();
+          setAddress(currentAddress - 1, true);
+        } else if (e.key === "Escape") {
+          numInput.blur();
+        }
+        return;
+      }
+
+      if (e.key >= "0" && e.key <= "9") {
+        e.preventDefault();
+        appendDigit(e.key);
+      } else if (e.key === "Backspace") {
+        e.preventDefault();
+        backspaceDigit();
+      } else if (e.key === "Escape" || e.key === "Delete") {
+        e.preventDefault();
+        clearAddress();
+      } else if (e.key === "ArrowUp" || e.key === "+") {
+        e.preventDefault();
+        isFreshDigitEntry = true;
+        setAddress(currentAddress + 1, true);
+      } else if (e.key === "ArrowDown" || e.key === "-") {
+        e.preventDefault();
+        isFreshDigitEntry = true;
+        setAddress(currentAddress - 1, true);
+      }
+    });
+
+    let neutralinoReady = false;
+
+    function syncNeutralinoWindowSize() {
+      if (!neutralinoReady || !window.Neutralino || !Neutralino.window) return;
+      const scaleFactor = (settings.uiScale || 100) / 100;
+      const width = Math.round(460 * scaleFactor);
+      const height = Math.round((standardViewHeight + 76) * scaleFactor);
+      Neutralino.window.setSize({ width, height }).catch(() => {});
+    }
+
+    function initNeutralinoDesktop() {
+      if (typeof window.Neutralino === "undefined") return;
+      if (!document.documentElement.classList.contains("is-neutralino")) return;
+
+      try {
+        Neutralino.init();
+
+        Neutralino.events.on("ready", () => {
+          neutralinoReady = true;
+          syncStandardViewSize();
+          syncNeutralinoWindowSize();
+        });
+
+        const dragHeader = document.getElementById("dragHeader");
+        const headerControls = document.getElementById("headerControls");
+        if (dragHeader) {
+          dragHeader.addEventListener("mousedown", (e) => {
+            if (headerControls && headerControls.contains(e.target)) return;
+            if (e.button === 0 && Neutralino.window) {
+              Neutralino.window.beginDrag().catch(() => {});
+            }
+          });
+        }
+
+        document.getElementById("winMinBtn").addEventListener("click", () => {
+          Neutralino.window.minimize().catch(() => {});
+        });
+
+        document.getElementById("winCloseBtn").addEventListener("click", () => {
+          Neutralino.app.exit().catch(() => window.close());
+        });
+      } catch (e) {}
+    }
+
+    initSwitches();
+    loadSavedAddresses();
+
+    try {
+      const savedAddr = localStorage.getItem(STORAGE_KEYS.ADDRESS);
+      if (savedAddr !== null) {
+        currentAddress = Math.max(0, Math.min(511, parseInt(savedAddr, 10) || 0));
+      }
+    } catch (e) {}
+
+    loadSettings();
+    setAddress(currentAddress, true);
+    syncStandardViewSize();
+    initNeutralinoDesktop();
+
+    window.addEventListener("resize", () => {
+      syncStandardViewSize();
+    });
+
+    let syncTopBannerVisibility = () => {};
+
+    (function initPwaInstall() {
+      const isNeutralino = typeof window.NL_PORT !== "undefined" || document.documentElement.classList.contains("is-neutralino");
+      const pwaInstallWrap = document.getElementById("pwaInstallWrap");
+      const pwaInstallBtn = document.getElementById("pwaInstallBtn");
+      const pwaHideBtn = document.getElementById("pwaHideBtn");
+      const pwaHiddenNotice = document.getElementById("pwaHiddenNotice");
+      const iosInstallHint = document.getElementById("iosInstallHint");
+      const topBannerSettingRow = document.getElementById("topBannerSettingRow");
+
+      if (isNeutralino) {
+        if (topBannerSettingRow) topBannerSettingRow.style.display = "none";
+        return;
+      }
+
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("./sw.js").catch(() => {});
+        });
+      }
+
+      let deferredPrompt = null;
+      let hideBannerNoticeTimer = null;
+      const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+      const isWindowsDesktop = /Windows NT/i.test(navigator.userAgent) && !/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+      const MS_STORE_URL = "https://apps.microsoft.com/detail/9pd74b74w594?hl=fr-FR&gl=FR";
+
+      function setTopBannerVisible(show) {
+        if (!pwaInstallWrap) return;
+        clearTimeout(hideBannerNoticeTimer);
+
+        if (isStandalone) {
+          pwaInstallWrap.classList.add("hidden-banner");
+          if (topBannerSettingRow) topBannerSettingRow.style.display = "none";
+          return;
+        }
+
+        if (show) {
+          pwaInstallWrap.classList.remove("hidden-banner");
+          pwaInstallBtn?.classList.remove("hidden");
+          pwaHideBtn?.classList.remove("hidden");
+          pwaHiddenNotice?.classList.add("hidden");
+        } else {
+          pwaInstallWrap.classList.add("hidden-banner");
+          pwaInstallBtn?.classList.remove("hidden");
+          pwaHideBtn?.classList.remove("hidden");
+          pwaHiddenNotice?.classList.add("hidden");
+          iosInstallHint?.classList.remove("open");
+        }
+      }
+
+      syncTopBannerVisibility = setTopBannerVisible;
+      setTopBannerVisible(settings.showTopBanner !== false);
+
+      pwaHideBtn?.addEventListener("click", () => {
+        trackAnalyticsEvent("pwa_banner_hidden", {
+          platform: isWindowsDesktop ? "windows" : (isIOS ? "ios" : "other")
+        });
+        settings.showTopBanner = false;
+        persistSettings();
+        const toggleTopBanner = document.getElementById("toggleTopBanner");
+        if (toggleTopBanner) toggleTopBanner.checked = false;
+
+        pwaInstallBtn?.classList.add("hidden");
+        pwaHideBtn?.classList.add("hidden");
+        iosInstallHint?.classList.remove("open");
+        pwaHiddenNotice?.classList.remove("hidden");
+
+        clearTimeout(hideBannerNoticeTimer);
+        hideBannerNoticeTimer = setTimeout(() => {
+          setTopBannerVisible(false);
+        }, 3000);
+      });
+
+      pwaHiddenNotice?.addEventListener("click", () => {
+        setTopBannerVisible(false);
+      });
+
+      iosInstallHint?.addEventListener("click", () => {
+        iosInstallHint.classList.remove("open");
+      });
+
+      window.addEventListener("beforeinstallprompt", (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+      });
+
+      pwaInstallBtn?.addEventListener("click", async () => {
+        if (isWindowsDesktop) {
+          trackAnalyticsEvent("ms_store_click", {
+            platform: "windows",
+            store_id: "9pd74b74w594"
+          });
+          window.open(MS_STORE_URL, "_blank", "noopener,noreferrer");
+        } else if (deferredPrompt) {
+          trackAnalyticsEvent("pwa_click_native_prompt", {
+            platform: /Android/i.test(navigator.userAgent) ? "android" : "desktop"
+          });
+          deferredPrompt.prompt();
+          const { outcome } = await deferredPrompt.userChoice;
+          trackAnalyticsEvent(outcome === "accepted" ? "pwa_install_accepted" : "pwa_install_dismissed", {
+            outcome,
+            platform: /Android/i.test(navigator.userAgent) ? "android" : "desktop"
+          });
+          if (outcome === "accepted") {
+            deferredPrompt = null;
+            setTopBannerVisible(false);
+          }
+        } else if (isIOS) {
+          trackAnalyticsEvent("pwa_click_ios_hint", { platform: "ios" });
+          iosInstallHint?.classList.toggle("open");
+        } else {
+          const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+          trackAnalyticsEvent("pwa_click_manual_hint", {
+            platform: isMobile ? "mobile_other" : "desktop_other"
+          });
+          showToast(isMobile ? t("manualMobileHint") : t("manualDesktopHint"));
+        }
+      });
+
+      window.addEventListener("appinstalled", () => {
+        trackAnalyticsEvent("pwa_installed", {
+          platform: /Android/i.test(navigator.userAgent) ? "android" : "desktop"
+        });
+        deferredPrompt = null;
+        setTopBannerVisible(false);
+        showToast(t("toastInstalled"));
+      });
+    })();
+  </script>
+</body>
+</html>
